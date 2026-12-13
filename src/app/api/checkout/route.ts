@@ -69,7 +69,7 @@ export async function POST(req: Request) {
           const a = arts.find((x) => x.id === id);
           return !a || !canBuy(a);
         });
-        if (unavailable.length) return { unavailable };
+        if (unavailable.length) return { ok: false as const, unavailable };
         const res = await tx.artwork.updateMany({
           where: { id: { in: ids }, status: "AVAILABLE", OR: [{ reservedUntil: null }, { reservedUntil: { lt: now } }] },
           data: { reservedUntil: holdUntil },
@@ -92,11 +92,11 @@ export async function POST(req: Request) {
           },
         },
       });
-      return { arts, order };
+      return { ok: true as const, arts, order };
     })
-    .catch(() => ({ unavailable: ids }));
+    .catch(() => ({ ok: false as const, unavailable: ids }));
 
-  if ("unavailable" in held) {
+  if (!held.ok) {
     if (held.unavailable.length === 0) return NextResponse.json({ error: "Checkout didn't start. Try again." }, { status: 500 });
     return NextResponse.json(
       { error: "A piece in your cart just sold or is on hold, so it was removed.", unavailable: held.unavailable },
