@@ -114,15 +114,15 @@ export async function syncPrintfulCatalog() {
     seen.push(sp.id);
 
     const firstImage = variants.map(variantImage).find(Boolean) || sp.thumbnail_url || "";
-    const existing = await prisma.merchProduct.findUnique({ where: { printfulId: sp.id } });
+    const existing = await prisma.merchProduct.findUnique({ where: { printfulId: BigInt(sp.id) } });
     const product = existing
       ? await prisma.merchProduct.update({ where: { id: existing.id }, data: { name: sp.name, imageUrl: firstImage, active: true } })
       : await prisma.merchProduct.create({
-          data: { printfulId: sp.id, name: sp.name, imageUrl: firstImage, slug: await uniqueMerchSlug(slugify(sp.name)), published: false },
+          data: { printfulId: BigInt(sp.id), name: sp.name, imageUrl: firstImage, slug: await uniqueMerchSlug(slugify(sp.name)), published: false },
         });
     if (!existing) added++;
 
-    const keep: number[] = [];
+    const keep: bigint[] = [];
     for (const [i, v] of variants.entries()) {
       const priceCents = Math.round(parseFloat(v.retail_price ?? "") * 100);
       const hasPrice = Number.isFinite(priceCents) && priceCents > 0;
@@ -137,14 +137,15 @@ export async function syncPrintfulCatalog() {
         available: hasPrice && v.synced !== false && !UNAVAILABLE.has(v.availability_status ?? ""),
         sortOrder: i,
       };
-      await prisma.merchVariant.upsert({ where: { printfulVariantId: v.id }, create: { printfulVariantId: v.id, ...data }, update: data });
-      keep.push(v.id);
+      const pfvId = BigInt(v.id);
+      await prisma.merchVariant.upsert({ where: { printfulVariantId: pfvId }, create: { printfulVariantId: pfvId, ...data }, update: data });
+      keep.push(pfvId);
     }
     await prisma.merchVariant.updateMany({ where: { productId: product.id, printfulVariantId: { notIn: keep } }, data: { available: false } });
   }
 
   // Products deleted in Printful come off the site.
-  await prisma.merchProduct.updateMany({ where: { printfulId: { notIn: seen } }, data: { active: false } });
+  await prisma.merchProduct.updateMany({ where: { printfulId: { notIn: seen.map((id) => BigInt(id)) } }, data: { active: false } });
 
   return { products: seen.length, added, noPrice };
 }
@@ -192,7 +193,7 @@ export async function sendOrderToPrintful(orderId: string) {
           email: order.email || undefined,
         },
         items: items.map((i) => ({
-          sync_variant_id: i.printfulVariantId,
+          sync_variant_id: Number(i.printfulVariantId), // BigInt can't go into JSON
           quantity: i.quantity,
           retail_price: (i.priceCents / 100).toFixed(2),
           name: i.title,
@@ -201,7 +202,7 @@ export async function sendOrderToPrintful(orderId: string) {
     });
     await prisma.order.update({
       where: { id: order.id },
-      data: { printfulOrderId: result.id, printfulStatus: result.status, printfulError: null },
+      data: { printfulOrderId: BigInt(result.id), printfulStatus: result.status, printfulError: null },
     });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
@@ -225,7 +226,7 @@ export async function refreshPrintfulOrder(orderId: string) {
   await prisma.order.update({
     where: { id: order.id },
     data: {
-      printfulOrderId: result.id,
+      printfulOrderId: BigInt(result.id),
       printfulStatus: result.status,
       tracking: tracking as unknown as Prisma.InputJsonValue,
       ...(result.status !== "failed" ? { printfulError: null } : {}),

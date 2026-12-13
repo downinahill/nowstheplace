@@ -52,7 +52,7 @@ model Order {
   shipped         Boolean     @default(false)
   phone           String?
   // Printful (merch) fulfillment. Only set when the order has merch in it.
-  printfulOrderId Int?
+  printfulOrderId BigInt?
   printfulStatus  String?
   printfulError   String?
   tracking        Json?
@@ -68,7 +68,7 @@ model OrderItem {
   artworkId         String?
   artwork           Artwork? @relation(fields: [artworkId], references: [id])
   // ...or a Printful merch item (its Printful sync variant id).
-  printfulVariantId Int?
+  printfulVariantId BigInt?
   title             String
   priceCents        Int
   quantity          Int      @default(1)
@@ -78,7 +78,7 @@ model OrderItem {
 // with the "Sync from Printful" button in the dashboard.
 model MerchProduct {
   id          String         @id @default(cuid())
-  printfulId  Int            @unique
+  printfulId  BigInt         @unique
   slug        String         @unique
   name        String
   description String         @default("")
@@ -94,7 +94,7 @@ model MerchVariant {
   id                String       @id @default(cuid())
   productId         String
   product           MerchProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
-  printfulVariantId Int          @unique
+  printfulVariantId BigInt       @unique
   label             String
   color             String?
   size              String?

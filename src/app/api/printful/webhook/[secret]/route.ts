@@ -35,7 +35,7 @@ export async function POST(req: Request, { params }: { params: { secret: string 
     const order = o?.external_id
       ? await prisma.order.findUnique({ where: { id: o.external_id } })
       : typeof o?.id === "number"
-        ? await prisma.order.findFirst({ where: { printfulOrderId: o.id } })
+        ? await prisma.order.findFirst({ where: { printfulOrderId: BigInt(o.id) } })
         : null;
     if (order) await refreshPrintfulOrder(order.id);
   } catch (e) {
