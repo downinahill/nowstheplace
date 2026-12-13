@@ -10,7 +10,7 @@ export default function SuccessPage() {
       <h1>Thank you</h1>
       <p className="prose">
         Your order is in. A receipt from Stripe is on its way to your inbox, and you'll get another email when
-        your piece ships.
+        your order ships.
       </p>
       <p style={{ marginTop: 28 }}><Link className="btn ghost" href="/work">Back to the work</Link></p>
     </section>

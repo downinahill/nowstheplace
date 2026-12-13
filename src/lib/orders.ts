@@ -2,6 +2,11 @@ import type Stripe from "stripe";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "./db";
 import { stripe } from "./stripe";
+import { sendOrderToPrintful } from "./printful";
+
+function artworkIds(items: { artworkId: string | null }[]) {
+  return items.map((i) => i.artworkId).filter((id): id is string => id != null);
+}
 
 /** Ends a checkout that didn't complete and puts its pieces back on sale. */
 export async function releaseOrder(orderId: string, opts: { expireStripeSession?: boolean } = {}) {
@@ -21,7 +26,7 @@ export async function releaseOrder(orderId: string, opts: { expireStripeSession?
   await prisma.$transaction([
     prisma.order.update({ where: { id: order.id }, data: { status: "EXPIRED" } }),
     prisma.artwork.updateMany({
-      where: { id: { in: order.items.map((i) => i.artworkId) }, status: "AVAILABLE" },
+      where: { id: { in: artworkIds(order.items) }, status: "AVAILABLE" },
       data: { reservedUntil: null },
     }),
   ]);
@@ -42,13 +47,18 @@ export async function markOrderPaid(session: Stripe.Checkout.Session) {
         status: "PAID",
         email: session.customer_details?.email ?? null,
         name: session.customer_details?.name ?? null,
+        phone: session.customer_details?.phone ?? null,
         shipping: shipping ?? undefined,
         amountCents: session.amount_total ?? 0,
       },
     }),
     prisma.artwork.updateMany({
-      where: { id: { in: order.items.map((i) => i.artworkId) } },
+      where: { id: { in: artworkIds(order.items) } },
       data: { status: "SOLD", reservedUntil: null },
     }),
   ]);
+
+  // Merch goes straight to Printful. Errors are saved on the order (see Orders in the dashboard),
+  // so a Printful hiccup never blocks the payment from being recorded.
+  if (order.items.some((i) => i.printfulVariantId != null)) await sendOrderToPrintful(order.id);
 }

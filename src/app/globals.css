@@ -147,3 +147,6 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
 .pill.ok { color: var(--ok); }
 .pill.muted { color: var(--graphite); }
 .preview { max-width: 260px; background: var(--wall); padding: 8px; }
+
+/* Merch */
+.picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 14px; margin: 20px 0; }

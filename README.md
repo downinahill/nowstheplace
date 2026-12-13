@@ -82,6 +82,33 @@ In Vercel, go to **Settings → Domains** and buy or connect `nowstheplace.com`.
 
 ---
 
+## Merch with Printful (stickers, shirts, prints)
+
+Printful prints and ships merch for you. Buyers see it under **Shop**, it shares the cart and checkout with your originals, and paid merch orders go to Printful on their own.
+
+### Set it up (about 20 minutes)
+1. In Printful, go to **Stores → Add store → Manual order platform / API**. Name it Nowstheplace.
+2. In that store, add your products (stickers, shirts and so on) with your artwork on them. **Give every variant a retail price.** That's the price buyers pay on your site, so build Printful's product and shipping costs into it (the site shows merch shipping as free).
+3. Go to **developers.printful.com → Your tokens → Create token**. Pick the Nowstheplace store, and allow at least **orders**, **sync products** and **webhooks**. Copy the token. It's only shown once.
+4. In Vercel → **Settings → Environment Variables**, add:
+   - `PRINTFUL_API_TOKEN` = the token
+   - `PRINTFUL_WEBHOOK_SECRET` = any long random jumble of 30+ letters and numbers
+   - `PRINTFUL_STORE_ID` = only if you made an *account-level* token (store-level tokens don't need it)
+5. Redeploy.
+6. In the dashboard, open **Merch**:
+   - Click **Sync from Printful**. Your products come in **hidden**. Click **Hidden** on each one to put it in the shop.
+   - Click **Connect shipping updates** once. Printful will then send tracking numbers to your Orders page and re-sync when you change a product.
+7. Make sure Printful has a card on file (**Settings → Billing**). Printful charges it for each order it makes.
+
+### How orders work
+- When someone pays, the merch part of their order is sent to Printful as a **draft**. Nothing is printed or charged until you open the order in Printful and click **Confirm**. This is a good way to check your first few orders.
+- When you trust it, tick **Send paid orders straight to production** on the Merch page, and orders go straight into production.
+- The **Orders** page shows each order's Printful status and tracking link. If sending fails (for example a bad address), the error shows there with a **Send to Printful** button to try again.
+- Your flat shipping rate (Site settings) is only charged when the cart has an original in it. Merch-only orders ship free.
+- Refunds are still done in Stripe. If you refund merch, cancel the order in Printful too (if it hasn't shipped yet).
+
+---
+
 ## Using the dashboard
 
 - **Artworks**: click a title to edit its price, size, year, description or photo. Click a status, “Shown” or ★ to flip it in one tap.

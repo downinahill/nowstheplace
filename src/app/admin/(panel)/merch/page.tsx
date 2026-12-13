@@ -1,0 +1,90 @@
+import { prisma } from "@/lib/db";
+import { formatPrice } from "@/lib/format";
+import { getSettings } from "@/lib/settings";
+import { printfulConfigured } from "@/lib/printful";
+import { saveMerchDescription, toggleMerch } from "../../actions";
+import { AutoConfirmForm, ConnectUpdates, SyncButton } from "./MerchTools";
+
+export default async function MerchAdmin() {
+  const [products, settings] = await Promise.all([
+    prisma.merchProduct.findMany({ where: { active: true }, orderBy: { createdAt: "desc" }, include: { variants: true } }),
+    getSettings(),
+  ]);
+  const configured = printfulConfigured();
+
+  return (
+    <>
+      <h1>Merch</h1>
+      <p style={{ maxWidth: "62ch", marginBottom: 20 }}>
+        Make your stickers, shirts and prints in Printful, give each one a retail price there, then press
+        <b> Sync from Printful</b>. New products come in hidden. Click <b>Hidden</b> to put one in the shop.
+        When someone buys merch, the order goes to Printful on its own, and Printful prints and ships it.
+      </p>
+
+      {!configured && (
+        <p className="notice error" style={{ marginBottom: 20 }}>
+          Printful isn't connected yet. Add <code>PRINTFUL_API_TOKEN</code> in Vercel (Settings → Environment
+          Variables) and redeploy. The README has step-by-step instructions.
+        </p>
+      )}
+
+      <div style={{ display: "grid", gap: 24, marginBottom: 32 }}>
+        <SyncButton />
+        <AutoConfirmForm on={settings.printfulAutoConfirm} />
+        <div style={{ display: "grid", gap: 8 }}>
+          <p className="mono" style={{ color: "var(--graphite)" }}>
+            One-time setup: lets Printful send tracking numbers here and re-sync when you change a product.
+          </p>
+          <ConnectUpdates />
+        </div>
+      </div>
+
+      {products.length === 0 ? (
+        <p>No merch yet. Products appear here after you sync.</p>
+      ) : (
+        <div className="table-wrap">
+          <table className="table">
+            <thead><tr><th></th><th>Product</th><th>Price</th><th>Options</th><th>In shop</th><th>Description</th></tr></thead>
+            <tbody>
+              {products.map((p) => {
+                const live = p.variants.filter((v) => v.available);
+                const prices = live.map((v) => v.priceCents);
+                return (
+                  <tr key={p.id}>
+                    <td>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {p.imageUrl && <img src={p.imageUrl} alt="" />}
+                    </td>
+                    <td>
+                      {p.published ? <a href={`/shop/${p.slug}`} target="_blank" style={{ fontStyle: "italic" }}>{p.name}</a> : <span style={{ fontStyle: "italic" }}>{p.name}</span>}
+                    </td>
+                    <td className="num">
+                      {prices.length === 0 ? <span className="pill muted">No price</span> : Math.min(...prices) === Math.max(...prices) ? formatPrice(prices[0]) : `${formatPrice(Math.min(...prices))}–${formatPrice(Math.max(...prices))}`}
+                    </td>
+                    <td className="num">{live.length} of {p.variants.length}</td>
+                    <td>
+                      <form action={toggleMerch}>
+                        <input type="hidden" name="id" value={p.id} />
+                        <button className="linkish" title="Click to change">{p.published ? <span className="pill ok">Shown</span> : <span className="pill muted">Hidden</span>}</button>
+                      </form>
+                    </td>
+                    <td style={{ minWidth: 260 }}>
+                      <form action={saveMerchDescription} style={{ display: "grid", gap: 6 }}>
+                        <input type="hidden" name="id" value={p.id} />
+                        <textarea name="description" defaultValue={p.description} rows={2} style={{ font: "inherit", fontSize: 14, padding: 8, border: "1px solid var(--rule)" }} />
+                        <div><button className="btn ghost small">Save</button></div>
+                      </form>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="mono" style={{ color: "var(--graphite)", marginTop: 12 }}>
+        Prices, sizes and photos come from Printful. Change them there, then sync again.
+      </p>
+    </>
+  );
+}
