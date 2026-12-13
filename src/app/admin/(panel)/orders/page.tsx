@@ -15,7 +15,7 @@ const PF_LABEL: Record<string, string> = {
   archived: "Archived",
 };
 
-function PrintfulCell({ o }: { o: { id: string; printfulOrderId: number | null; printfulStatus: string | null; printfulError: string | null; tracking: unknown } }) {
+function PrintfulCell({ o }: { o: { id: string; printfulOrderId: bigint | null; printfulStatus: string | null; printfulError: string | null; tracking: unknown } }) {
   const tracking = (Array.isArray(o.tracking) ? o.tracking : []) as Tracking;
   const bad = o.printfulStatus === "failed" || o.printfulStatus === "onhold" || o.printfulStatus === "canceled";
   return (
