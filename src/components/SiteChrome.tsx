@@ -13,6 +13,7 @@ export async function SiteHeader() {
         </Link>
         <nav className="nav" aria-label="Main">
           <Link href="/work">Work</Link>
+          <Link href="/shop">Shop</Link>
           <Link href="/about">About</Link>
           <Link href="/contact">Contact</Link>
           <Link href="/cart">
@@ -30,7 +31,7 @@ export async function SiteFooter() {
     <footer className="site-footer">
       <div className="wrap mono">
         <span>
-          © {new Date().getFullYear()} {s.artistName}. All works are originals.
+          © {new Date().getFullYear()} {s.artistName}. All rights reserved.
         </span>
         <span style={{ display: "flex", gap: 18 }}>
           {s.instagram && (

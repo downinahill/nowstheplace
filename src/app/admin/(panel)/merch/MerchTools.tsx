@@ -1,0 +1,47 @@
+"use client";
+
+import { useAction } from "@/components/useAction";
+import { connectPrintfulUpdates, savePrintfulSettings, syncMerch } from "../../actions";
+
+function Result({ r }: { r: { ok?: string; error?: string } | null }) {
+  if (r?.error) return <p className="notice error">{r.error}</p>;
+  if (r?.ok) return <p className="notice">{r.ok}</p>;
+  return null;
+}
+
+export function SyncButton() {
+  const { pending, result, onSubmit } = useAction(syncMerch);
+  return (
+    <form onSubmit={onSubmit} style={{ display: "grid", gap: 12 }}>
+      <div><button className="btn" disabled={pending}>{pending ? "Syncing… (can take a minute)" : "Sync from Printful"}</button></div>
+      <Result r={result} />
+    </form>
+  );
+}
+
+export function ConnectUpdates() {
+  const { pending, result, onSubmit } = useAction(connectPrintfulUpdates);
+  return (
+    <form onSubmit={onSubmit} style={{ display: "grid", gap: 12 }}>
+      <div><button className="btn ghost small" disabled={pending}>{pending ? "Connecting…" : "Connect shipping updates"}</button></div>
+      <Result r={result} />
+    </form>
+  );
+}
+
+export function AutoConfirmForm({ on }: { on: boolean }) {
+  const { pending, result, onSubmit } = useAction(savePrintfulSettings);
+  return (
+    <form onSubmit={onSubmit} style={{ display: "grid", gap: 12 }}>
+      <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 16 }}>
+        <input type="checkbox" name="autoConfirm" defaultChecked={on} style={{ marginTop: 5 }} />
+        <span>
+          <b>Send paid orders straight to production.</b> When this is off, paid merch orders wait in Printful as
+          drafts, and nothing is printed or charged to your Printful card until you click Confirm there.
+        </span>
+      </label>
+      <div><button className="btn ghost small" disabled={pending}>{pending ? "Saving…" : "Save"}</button></div>
+      <Result r={result} />
+    </form>
+  );
+}

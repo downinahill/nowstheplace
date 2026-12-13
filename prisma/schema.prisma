@@ -50,18 +50,58 @@ model Order {
   shipping        Json?
   amountCents     Int         @default(0)
   shipped         Boolean     @default(false)
+  phone           String?
+  // Printful (merch) fulfillment. Only set when the order has merch in it.
+  printfulOrderId Int?
+  printfulStatus  String?
+  printfulError   String?
+  tracking        Json?
   createdAt       DateTime    @default(now())
   items           OrderItem[]
 }
 
 model OrderItem {
-  id         String  @id @default(cuid())
-  orderId    String
-  order      Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  artworkId  String
-  artwork    Artwork @relation(fields: [artworkId], references: [id])
-  title      String
-  priceCents Int
+  id                String   @id @default(cuid())
+  orderId           String
+  order             Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  // An original painting or drawing...
+  artworkId         String?
+  artwork           Artwork? @relation(fields: [artworkId], references: [id])
+  // ...or a Printful merch item (its Printful sync variant id).
+  printfulVariantId Int?
+  title             String
+  priceCents        Int
+  quantity          Int      @default(1)
+}
+
+// Merch made and shipped by Printful. Synced from your Printful store
+// with the "Sync from Printful" button in the dashboard.
+model MerchProduct {
+  id          String         @id @default(cuid())
+  printfulId  Int            @unique
+  slug        String         @unique
+  name        String
+  description String         @default("")
+  imageUrl    String         @default("")
+  published   Boolean        @default(false)
+  active      Boolean        @default(true) // false once it's deleted in Printful
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  variants    MerchVariant[]
+}
+
+model MerchVariant {
+  id                String       @id @default(cuid())
+  productId         String
+  product           MerchProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  printfulVariantId Int          @unique
+  label             String
+  color             String?
+  size              String?
+  priceCents        Int
+  imageUrl          String?
+  available         Boolean      @default(true)
+  sortOrder         Int          @default(0)
 }
 
 model Inquiry {
@@ -84,4 +124,6 @@ model Settings {
   contactEmail  String @default("")
   instagram     String @default("")
   shippingCents Int    @default(2500)
+  // false: paid merch orders wait in Printful as drafts until you confirm them.
+  printfulAutoConfirm Boolean @default(false)
 }
