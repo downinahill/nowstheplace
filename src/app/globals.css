@@ -150,3 +150,14 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
 
 /* Merch */
 .picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 14px; margin: 20px 0; }
+
+.hero-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.section-head .mono { white-space: nowrap; }
+.merch-band { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+/* One row: fills the width on desktop, swipes sideways on phones. */
+.merch-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(210px, 380px); gap: clamp(16px, 3vw, 40px); overflow-x: auto; padding: 4px 0 12px; margin-bottom: 24px; }
+.merch-row .piece { margin-bottom: 16px; }
+@media (max-width: 700px) {
+  .nav { gap: 6px 14px; font-size: 12px; flex-wrap: wrap; }
+  .nav-extra { display: none; }
+}

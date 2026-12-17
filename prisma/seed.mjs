@@ -8,6 +8,11 @@ const data = JSON.parse(readFileSync(new URL("./seed-data.json", import.meta.url
 
 async function main() {
   await prisma.settings.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
+  // Keep these off the homepage unless the dashboard toggle has been used to say otherwise.
+  await prisma.merchProduct.updateMany({
+    where: { onHomepage: null, name: { contains: "Billy Strings", mode: "insensitive" } },
+    data: { onHomepage: false },
+  });
   const count = await prisma.artwork.count();
   if (count > 0) {
     console.log(`Seed skipped: ${count} artworks already in the database.`);

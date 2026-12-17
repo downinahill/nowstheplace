@@ -2,7 +2,7 @@ import { prisma } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { getSettings } from "@/lib/settings";
 import { printfulConfigured } from "@/lib/printful";
-import { saveMerchDescription, toggleMerch } from "../../actions";
+import { saveMerchDescription, toggleMerch, toggleMerchHomepage, toggleMerchWallArt } from "../../actions";
 import { AutoConfirmForm, ConnectUpdates, SyncButton } from "./MerchTools";
 
 export default async function MerchAdmin() {
@@ -18,6 +18,7 @@ export default async function MerchAdmin() {
       <p style={{ maxWidth: "62ch", marginBottom: 20 }}>
         Make your stickers, shirts and prints in Printful, give each one a retail price there, then press
         <b> Sync from Printful</b>. New products come in hidden. Click <b>Hidden</b> to put one in the shop.
+        For a print, click <b>Merch</b> under Listed in to move it to the Wall Art page.
         When someone buys merch, the order goes to Printful on its own, and Printful prints and ships it.
       </p>
 
@@ -44,7 +45,7 @@ export default async function MerchAdmin() {
       ) : (
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th></th><th>Product</th><th>Price</th><th>Options</th><th>In shop</th><th>Description</th></tr></thead>
+            <thead><tr><th></th><th>Product</th><th>Price</th><th>Options</th><th>In shop</th><th>Listed in</th><th>Homepage</th><th>Description</th></tr></thead>
             <tbody>
               {products.map((p) => {
                 const live = p.variants.filter((v) => v.available);
@@ -67,6 +68,22 @@ export default async function MerchAdmin() {
                         <input type="hidden" name="id" value={p.id} />
                         <button className="linkish" title="Click to change">{p.published ? <span className="pill ok">Shown</span> : <span className="pill muted">Hidden</span>}</button>
                       </form>
+                    </td>
+                    <td>
+                      <form action={toggleMerchWallArt}>
+                        <input type="hidden" name="id" value={p.id} />
+                        <button className="linkish" title="Click to change"><span className="pill">{p.wallArt ? "Wall Art" : "Merch"}</span></button>
+                      </form>
+                    </td>
+                    <td>
+                      {p.wallArt ? (
+                        <span className="pill muted">Merch only</span>
+                      ) : (
+                        <form action={toggleMerchHomepage}>
+                          <input type="hidden" name="id" value={p.id} />
+                          <button className="linkish" title="Click to change">{p.onHomepage === false ? <span className="pill muted">Off</span> : <span className="pill ok">On</span>}</button>
+                        </form>
+                      )}
                     </td>
                     <td style={{ minWidth: 260 }}>
                       <form action={saveMerchDescription} style={{ display: "grid", gap: 6 }}>

@@ -85,6 +85,8 @@ model MerchProduct {
   imageUrl    String         @default("")
   published   Boolean        @default(false)
   active      Boolean        @default(true) // false once it's deleted in Printful
+  wallArt     Boolean        @default(false) // true: a print, listed on the Wall Art page instead of Shirts & Merch
+  onHomepage  Boolean?       // null: never chosen, treated as yes
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
   variants    MerchVariant[]

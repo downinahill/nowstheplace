@@ -29,7 +29,7 @@ export default async function ArtPage({ params }: { params: { slug: string } }) 
   return (
     <div className="wrap">
       <p className="mono" style={{ marginTop: 24 }}>
-        <Link href="/work">← All work</Link>
+        <Link href="/work">← All wall art</Link>
       </p>
       <article className="detail">
         <div className="frame">

@@ -247,6 +247,20 @@ export async function toggleMerch(form: FormData) {
   revalidatePath("/", "layout");
 }
 
+export async function toggleMerchHomepage(form: FormData) {
+  await requireAdmin();
+  const p = await prisma.merchProduct.findUnique({ where: { id: String(form.get("id")) } });
+  if (p) await prisma.merchProduct.update({ where: { id: p.id }, data: { onHomepage: p.onHomepage === false } });
+  revalidatePath("/", "layout");
+}
+
+export async function toggleMerchWallArt(form: FormData) {
+  await requireAdmin();
+  const p = await prisma.merchProduct.findUnique({ where: { id: String(form.get("id")) } });
+  if (p) await prisma.merchProduct.update({ where: { id: p.id }, data: { wallArt: !p.wallArt } });
+  revalidatePath("/", "layout");
+}
+
 export async function saveMerchDescription(form: FormData) {
   await requireAdmin();
   const id = String(form.get("id"));

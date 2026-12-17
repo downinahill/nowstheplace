@@ -12,8 +12,10 @@ export async function SiteHeader() {
           <span className="dot">.</span>
         </Link>
         <nav className="nav" aria-label="Main">
-          <Link href="/work">Work</Link>
-          <Link href="/shop">Shop</Link>
+          <Link href="/work">Wall Art</Link>
+          <Link href="/shop">
+            Shirts<span className="nav-extra"> &amp; Merch</span>
+          </Link>
           <Link href="/about">About</Link>
           <Link href="/contact">Contact</Link>
           <Link href="/cart">

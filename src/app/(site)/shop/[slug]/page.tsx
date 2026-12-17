@@ -24,7 +24,7 @@ export default async function MerchPage({ params }: { params: { slug: string } }
   return (
     <div className="wrap">
       <p className="mono" style={{ marginTop: 24 }}>
-        <Link href="/shop">← All merch</Link>
+        {p.wallArt ? <Link href="/work">← All wall art</Link> : <Link href="/shop">← All merch</Link>}
       </p>
       <MerchPicker
         product={{ slug: p.slug, name: p.name, description: p.description, imageUrl: p.imageUrl }}
