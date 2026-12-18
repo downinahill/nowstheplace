@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { getSettings } from "@/lib/settings";
 import { printfulConfigured } from "@/lib/printful";
+import { printifyConfigured } from "@/lib/printify";
 import { saveMerchDescription, toggleMerch, toggleMerchHomepage, toggleMerchWallArt } from "../../actions";
 import { AutoConfirmForm, ConnectUpdates, SyncButton } from "./MerchTools";
 
@@ -11,32 +12,52 @@ export default async function MerchAdmin() {
     getSettings(),
   ]);
   const configured = printfulConfigured();
+  const printify = printifyConfigured();
 
   return (
     <>
       <h1>Merch</h1>
       <p style={{ maxWidth: "62ch", marginBottom: 20 }}>
-        Make your stickers, shirts and prints in Printful, give each one a retail price there, then press
-        <b> Sync from Printful</b>. New products come in hidden. Click <b>Hidden</b> to put one in the shop.
+        Make your stickers, shirts, prints and decks in Printful or Printify, give each one a retail price there, then press
+        its <b>Sync</b> button. New products come in hidden. Click <b>Hidden</b> to put one in the shop.
         For a print, click <b>Merch</b> under Listed in to move it to the Wall Art page.
-        When someone buys merch, the order goes to Printful on its own, and Printful prints and ships it.
+        When someone buys merch, each item goes to the shop that makes it, and that shop prints and ships it.
       </p>
 
+      <h2 style={{ marginBottom: 12 }}>Printful</h2>
       {!configured && (
         <p className="notice error" style={{ marginBottom: 20 }}>
           Printful isn't connected yet. Add <code>PRINTFUL_API_TOKEN</code> in Vercel (Settings → Environment
           Variables) and redeploy. The README has step-by-step instructions.
         </p>
       )}
-
       <div style={{ display: "grid", gap: 24, marginBottom: 32 }}>
-        <SyncButton />
-        <AutoConfirmForm on={settings.printfulAutoConfirm} />
+        <SyncButton shop="Printful" />
+        <AutoConfirmForm shop="Printful" on={settings.printfulAutoConfirm} />
         <div style={{ display: "grid", gap: 8 }}>
           <p className="mono" style={{ color: "var(--graphite)" }}>
             One-time setup: lets Printful send tracking numbers here and re-sync when you change a product.
           </p>
-          <ConnectUpdates />
+          <ConnectUpdates shop="Printful" />
+        </div>
+      </div>
+
+      <h2 style={{ marginBottom: 12 }}>Printify</h2>
+      {!printify && (
+        <p className="notice error" style={{ marginBottom: 20 }}>
+          Printify isn't connected yet. Add <code>PRINTIFY_API_TOKEN</code> in Vercel (Settings → Environment
+          Variables) and redeploy. The README has step-by-step instructions.
+        </p>
+      )}
+      <div style={{ display: "grid", gap: 24, marginBottom: 32 }}>
+        <SyncButton shop="Printify" />
+        <AutoConfirmForm shop="Printify" on={settings.printifyAutoConfirm} />
+        <div style={{ display: "grid", gap: 8 }}>
+          <p className="mono" style={{ color: "var(--graphite)" }}>
+            One-time setup: lets Printify send tracking numbers here, re-sync when you change a product, and finish
+            publishing when you press Publish in Printify.
+          </p>
+          <ConnectUpdates shop="Printify" />
         </div>
       </div>
 
@@ -45,7 +66,7 @@ export default async function MerchAdmin() {
       ) : (
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th></th><th>Product</th><th>Price</th><th>Options</th><th>In shop</th><th>Listed in</th><th>Homepage</th><th>Description</th></tr></thead>
+            <thead><tr><th></th><th>Product</th><th>Made by</th><th>Price</th><th>Options</th><th>In shop</th><th>Listed in</th><th>Homepage</th><th>Description</th></tr></thead>
             <tbody>
               {products.map((p) => {
                 const live = p.variants.filter((v) => v.available);
@@ -59,6 +80,7 @@ export default async function MerchAdmin() {
                     <td>
                       {p.published ? <a href={`/shop/${p.slug}`} target="_blank" style={{ fontStyle: "italic" }}>{p.name}</a> : <span style={{ fontStyle: "italic" }}>{p.name}</span>}
                     </td>
+                    <td><span className="pill muted">{p.provider === "printify" ? "Printify" : "Printful"}</span></td>
                     <td className="num">
                       {prices.length === 0 ? <span className="pill muted">No price</span> : Math.min(...prices) === Math.max(...prices) ? formatPrice(prices[0]) : `${formatPrice(Math.min(...prices))}–${formatPrice(Math.max(...prices))}`}
                     </td>
@@ -100,7 +122,7 @@ export default async function MerchAdmin() {
         </div>
       )}
       <p className="mono" style={{ color: "var(--graphite)", marginTop: 12 }}>
-        Prices, sizes and photos come from Printful. Change them there, then sync again.
+        Prices, sizes and photos come from Printful or Printify. Change them there, then sync again.
       </p>
     </>
   );

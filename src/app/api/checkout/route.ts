@@ -6,6 +6,7 @@ import { canBuy } from "@/lib/availability";
 import { getSettings } from "@/lib/settings";
 import { releaseOrder } from "@/lib/orders";
 import { printfulConfigured } from "@/lib/printful";
+import { printifyConfigured } from "@/lib/printify";
 import { siteUrl, stripe } from "@/lib/stripe";
 
 const HOLD_MINUTES = 32; // a little longer than the Stripe session (31 min)
@@ -43,9 +44,12 @@ export async function POST(req: Request) {
   // Merch is printed to order, so there's nothing to hold. Just check it's still offered.
   let merch: MerchLine[] = [];
   if (merchReq.length) {
-    if (!printfulConfigured()) return NextResponse.json({ error: "Merch checkout isn't open yet." }, { status: 503 });
     const variants = await prisma.merchVariant.findMany({ where: { id: { in: merchReq.map((m) => m.id) } }, include: { product: true } });
-    const ok = (v?: MerchLine["v"]) => v && v.available && v.priceCents > 0 && v.product.published && v.product.active;
+    const connected = (v: MerchLine["v"]) =>
+      v.product.provider === "printify"
+        ? printifyConfigured() && v.printifyVariantId != null && Boolean(v.product.printifyId)
+        : printfulConfigured() && v.printfulVariantId != null;
+    const ok = (v?: MerchLine["v"]) => v && v.available && v.priceCents > 0 && v.product.published && v.product.active && connected(v);
     const gone = merchReq.filter((m) => !ok(variants.find((v) => v.id === m.id))).map((m) => m.id);
     if (gone.length) {
       return NextResponse.json(
@@ -83,7 +87,9 @@ export async function POST(req: Request) {
             create: [
               ...arts.map((a) => ({ artworkId: a.id, title: a.title, priceCents: a.priceCents! })),
               ...merch.map(({ v, qty }) => ({
-                printfulVariantId: v.printfulVariantId,
+                ...(v.product.provider === "printify"
+                  ? { printifyProductId: v.product.printifyId, printifyVariantId: v.printifyVariantId }
+                  : { printfulVariantId: v.printfulVariantId }),
                 title: `${v.product.name} (${v.label})`,
                 priceCents: v.priceCents,
                 quantity: qty,

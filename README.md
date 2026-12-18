@@ -109,6 +109,33 @@ Printful prints and ships merch for you. Buyers see it under **Shop**, it shares
 
 ---
 
+## Merch with Printify (skate decks, stickers, prints)
+
+Printify works alongside Printful. Each product comes from one or the other, it all shares one cart and checkout, and each paid item goes to the shop that makes it.
+
+### Set it up (about 20 minutes)
+1. In Printify, add a store and pick **API** as the sales channel. Name it Nowstheplace.
+2. Make your products in that store (skate decks, stickers and so on). **Set a price on every variant you turn on.** That's what buyers pay on your site, so build Printify's product and shipping costs into it (merch ships free on the site).
+3. In Printify, open **My account → Connections → Generate** a personal access token. Allow at least **shops**, **products**, **orders** and **webhooks**. Copy it. It's only shown once.
+4. In Vercel → **Settings → Environment Variables**, add:
+   - `PRINTIFY_API_TOKEN` = the token
+   - `PRINTIFY_WEBHOOK_SECRET` = any long random jumble of 30+ letters and numbers
+   - `PRINTIFY_SHOP_ID` = only if your Printify account has more than one store (the Merch page will tell you the ids if it's needed)
+5. Redeploy.
+6. In the dashboard, open **Merch → Printify**:
+   - Click **Sync from Printify**. Products come in **hidden**. Click **Hidden** to put one in the shop. Click **Merch** under Listed in to move a deck or print to the Wall Art page.
+   - Click **Connect shipping updates** once. Printify will then send tracking numbers to your Orders page, re-sync when you change a product, and finish publishing when you press **Publish** in Printify (otherwise Printify shows the product as stuck "Publishing").
+7. Make sure Printify has a payment method on file. Printify charges it for each order it makes.
+
+### How orders work
+- When someone pays, their Printify items are sent to Printify as an order **on hold**.
+- Printify may send on-hold orders to production on its own after a while, depending on your store's **order approval** setting. Set it to **Manual** in Printify if you want to check orders first.
+- When you trust it, tick **Send paid Printify orders straight to production** on the Merch page.
+- The **Orders** page shows each order's Printify status and tracking link. If sending fails, the error shows there with a button to try again. If an order says "Sending… check Printify if stuck", look in Printify first so you don't send it twice.
+- Refunds are still done in Stripe. If you refund Printify merch, cancel the order in Printify too (if it hasn't shipped yet).
+
+---
+
 ## Using the dashboard
 
 - **Artworks**: click a title to edit its price, size, year, description or photo. Click a status, “Shown” or ★ to flip it in one tap.
