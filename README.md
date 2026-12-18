@@ -136,6 +136,16 @@ Printify works alongside Printful. Each product comes from one or the other, it 
 
 ---
 
+## Commissions
+
+The **Commissions** page (in the site menu) has a request form: what they want made, medium, size, budget, deadline, details and up to 3 reference photos. Buyers tick a box confirming the photos are theirs to share and that the piece is just for them.
+
+- Requests show up under **Commissions** in the dashboard, with a count of new ones. Click the email to reply, and set the status (New, Talking, Accepted, Declined, Done) to keep track.
+- Reference photos are stored in Vercel Blob (same as your artwork photos). Deleting a request deletes its photos.
+- Booked up? Click **Close commissions**. The page then says you're not taking new ones and hides the form.
+
+---
+
 ## Using the dashboard
 
 - **Artworks**: click a title to edit its price, size, year, description or photo. Click a status, “Shown” or ★ to flip it in one tap.

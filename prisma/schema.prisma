@@ -141,4 +141,23 @@ model Settings {
   printfulAutoConfirm Boolean @default(false)
   // false: paid Printify orders wait "on hold" in Printify (see Printify's order approval setting).
   printifyAutoConfirm Boolean @default(false)
+  // false: the Commissions page says you're booked up and hides the form.
+  commissionsOpen     Boolean @default(true)
+}
+
+// Commission requests sent from the /commissions page.
+model CommissionRequest {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  medium    String   @default("")
+  size      String   @default("")
+  budget    String   @default("")
+  deadline  String   @default("")
+  details   String   @default("")
+  photoUrls String[]
+  // new, talking, accepted, declined, done
+  status    String   @default("new")
+  createdAt DateTime @default(now())
 }
