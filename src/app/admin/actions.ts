@@ -342,3 +342,31 @@ export async function refreshPrintify(form: FormData) {
   });
   revalidatePath("/admin/orders");
 }
+
+/* ---------- Commissions ---------- */
+
+const COMMISSION_STATUSES = ["new", "talking", "accepted", "declined", "done"];
+
+export async function setCommissionStatus(form: FormData) {
+  await requireAdmin();
+  const status = String(form.get("status"));
+  if (!COMMISSION_STATUSES.includes(status)) return;
+  await prisma.commissionRequest.update({ where: { id: String(form.get("id")) }, data: { status } }).catch(() => {});
+  revalidatePath("/admin", "layout");
+}
+
+export async function deleteCommission(form: FormData) {
+  await requireAdmin();
+  const r = await prisma.commissionRequest.findUnique({ where: { id: String(form.get("id")) } });
+  if (!r) return;
+  await prisma.commissionRequest.delete({ where: { id: r.id } });
+  for (const u of r.photoUrls) if (u.includes("blob.vercel-storage.com")) await del(u).catch(() => {});
+  revalidatePath("/admin", "layout");
+}
+
+export async function toggleCommissionsOpen() {
+  await requireAdmin();
+  const s = await prisma.settings.upsert({ where: { id: 1 }, create: { id: 1 }, update: {} });
+  await prisma.settings.update({ where: { id: 1 }, data: { commissionsOpen: !s.commissionsOpen } });
+  revalidatePath("/", "layout");
+}

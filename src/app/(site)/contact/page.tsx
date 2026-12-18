@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { ContactForm } from "./ContactForm";
@@ -13,8 +14,9 @@ export default async function ContactPage({ searchParams }: { searchParams: { ar
     <section className="wrap page">
       <h1>Contact</h1>
       <p className="prose" style={{ marginBottom: 28 }}>
-        Questions about a piece, commissions, or shipping: send a note.
-        {s.contactEmail ? ` Or email ${s.contactEmail}.` : ""}
+        Questions about a piece or shipping: send a note.
+        {s.contactEmail ? ` Or email ${s.contactEmail}.` : ""} Want something made for you? Use the{" "}
+        <Link href="/commissions">commission request form</Link>.
       </p>
       <ContactForm artworkId={art?.id} artTitle={art?.title} />
     </section>

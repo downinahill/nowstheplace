@@ -8,7 +8,10 @@ export const dynamic = "force-dynamic";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
-  const unread = await prisma.inquiry.count({ where: { read: false } });
+  const [unread, newCommissions] = await Promise.all([
+    prisma.inquiry.count({ where: { read: false } }),
+    prisma.commissionRequest.count({ where: { status: "new" } }),
+  ]);
   return (
     <div className="admin">
       <header className="admin-bar">
@@ -18,6 +21,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             <Link href="/admin/art/new">+ Add piece</Link>
             <Link href="/admin/merch">Merch</Link>
             <Link href="/admin/orders">Orders</Link>
+            <Link href="/admin/commissions">Commissions{newCommissions ? ` (${newCommissions})` : ""}</Link>
             <Link href="/admin/inquiries">Messages{unread ? ` (${unread})` : ""}</Link>
             <Link href="/admin/settings">Site settings</Link>
           </nav>
