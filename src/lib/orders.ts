@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "./db";
 import { stripe } from "./stripe";
 import { sendOrderToPrintful } from "./printful";
+import { sendOrderToPrintify } from "./printify";
 
 function artworkIds(items: { artworkId: string | null }[]) {
   return items.map((i) => i.artworkId).filter((id): id is string => id != null);
@@ -58,7 +59,8 @@ export async function markOrderPaid(session: Stripe.Checkout.Session) {
     }),
   ]);
 
-  // Merch goes straight to Printful. Errors are saved on the order (see Orders in the dashboard),
-  // so a Printful hiccup never blocks the payment from being recorded.
+  // Merch goes straight to Printful / Printify. Errors are saved on the order (see Orders in the dashboard),
+  // so a print-shop hiccup never blocks the payment from being recorded.
   if (order.items.some((i) => i.printfulVariantId != null)) await sendOrderToPrintful(order.id);
+  if (order.items.some((i) => i.printifyVariantId != null)) await sendOrderToPrintify(order.id);
 }

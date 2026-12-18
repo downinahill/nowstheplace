@@ -56,6 +56,11 @@ model Order {
   printfulStatus  String?
   printfulError   String?
   tracking        Json?
+  // Printify fulfillment. Only set when the order has Printify items in it.
+  printifyOrderId  String?
+  printifyStatus   String?
+  printifyError    String?
+  printifyTracking Json?
   createdAt       DateTime    @default(now())
   items           OrderItem[]
 }
@@ -67,18 +72,23 @@ model OrderItem {
   // An original painting or drawing...
   artworkId         String?
   artwork           Artwork? @relation(fields: [artworkId], references: [id])
-  // ...or a Printful merch item (its Printful sync variant id).
+  // ...or a Printful merch item (its Printful sync variant id)...
   printfulVariantId BigInt?
+  // ...or a Printify merch item (Printify product id + variant id).
+  printifyProductId String?
+  printifyVariantId Int?
   title             String
   priceCents        Int
   quantity          Int      @default(1)
 }
 
-// Merch made and shipped by Printful. Synced from your Printful store
-// with the "Sync from Printful" button in the dashboard.
+// Merch made and shipped by Printful or Printify. Synced from those stores
+// with the "Sync" buttons in the dashboard.
 model MerchProduct {
   id          String         @id @default(cuid())
-  printfulId  BigInt         @unique
+  provider    String         @default("printful") // "printful" or "printify"
+  printfulId  BigInt?        @unique
+  printifyId  String?
   slug        String         @unique
   name        String
   description String         @default("")
@@ -96,7 +106,8 @@ model MerchVariant {
   id                String       @id @default(cuid())
   productId         String
   product           MerchProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
-  printfulVariantId BigInt       @unique
+  printfulVariantId BigInt?      @unique
+  printifyVariantId Int?
   label             String
   color             String?
   size              String?
@@ -128,4 +139,6 @@ model Settings {
   shippingCents Int    @default(2500)
   // false: paid merch orders wait in Printful as drafts until you confirm them.
   printfulAutoConfirm Boolean @default(false)
+  // false: paid Printify orders wait "on hold" in Printify (see Printify's order approval setting).
+  printifyAutoConfirm Boolean @default(false)
 }

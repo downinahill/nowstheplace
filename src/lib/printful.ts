@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "./db";
 import { slugify } from "./format";
 import { getSettings } from "./settings";
+import { markShippedIfDone } from "./printify";
 
 /*
  * Printful connection.
@@ -145,7 +146,7 @@ export async function syncPrintfulCatalog() {
   }
 
   // Products deleted in Printful come off the site.
-  await prisma.merchProduct.updateMany({ where: { printfulId: { notIn: seen.map((id) => BigInt(id)) } }, data: { active: false } });
+  await prisma.merchProduct.updateMany({ where: { provider: "printful", printfulId: { notIn: seen.map((id) => BigInt(id)) } }, data: { active: false } });
 
   return { products: seen.length, added, noPrice };
 }
@@ -222,7 +223,6 @@ export async function refreshPrintfulOrder(orderId: string) {
     number: sh.tracking_number != null ? String(sh.tracking_number) : undefined,
     url: sh.tracking_url,
   }));
-  const merchOnly = order.items.every((i) => i.artworkId == null);
   await prisma.order.update({
     where: { id: order.id },
     data: {
@@ -230,9 +230,9 @@ export async function refreshPrintfulOrder(orderId: string) {
       printfulStatus: result.status,
       tracking: tracking as unknown as Prisma.InputJsonValue,
       ...(result.status !== "failed" ? { printfulError: null } : {}),
-      ...(merchOnly && result.status === "fulfilled" ? { shipped: true } : {}),
     },
   });
+  await markShippedIfDone(order.id);
 }
 
 /**

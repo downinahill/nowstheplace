@@ -17,6 +17,13 @@ import {
   sendOrderToPrintful,
   syncPrintfulCatalog,
 } from "@/lib/printful";
+import {
+  printifyConfigured,
+  refreshPrintifyOrder,
+  registerPrintifyWebhooks,
+  sendOrderToPrintify,
+  syncPrintifyCatalog,
+} from "@/lib/printify";
 
 /* ---------- Login ---------- */
 
@@ -279,6 +286,59 @@ export async function refreshPrintful(form: FormData) {
   const id = String(form.get("id"));
   await refreshPrintfulOrder(id).catch(async (e) => {
     await prisma.order.update({ where: { id }, data: { printfulError: e instanceof Error ? e.message.slice(0, 500) : "Refresh failed." } });
+  });
+  revalidatePath("/admin/orders");
+}
+
+/* ---------- Printify merch ---------- */
+
+export async function syncPrintify(): Promise<MerchActionState> {
+  await requireAdmin();
+  if (!printifyConfigured()) return { error: "Add PRINTIFY_API_TOKEN in Vercel first, then redeploy." };
+  try {
+    const r = await syncPrintifyCatalog();
+    revalidatePath("/", "layout");
+    const parts = [`Synced ${r.products} ${r.products === 1 ? "product" : "products"} from Printify.`];
+    if (r.added) parts.push(`${r.added} new, hidden until you click “Hidden” to show ${r.added === 1 ? "it" : "them"}.`);
+    if (r.noPrice) parts.push(`${r.noPrice} ${r.noPrice === 1 ? "variant has" : "variants have"} no price in Printify, so ${r.noPrice === 1 ? "it isn't" : "they aren't"} for sale.`);
+    return { ok: parts.join(" ") };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Sync failed." };
+  }
+}
+
+export async function connectPrintifyUpdates(): Promise<MerchActionState> {
+  await requireAdmin();
+  try {
+    await registerPrintifyWebhooks(siteUrl());
+    return { ok: "Connected. Tracking numbers and product changes will now flow in from Printify on their own." };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Couldn't connect." };
+  }
+}
+
+export async function savePrintifySettings(form: FormData): Promise<MerchActionState> {
+  await requireAdmin();
+  await prisma.settings.upsert({
+    where: { id: 1 },
+    create: { id: 1, printifyAutoConfirm: form.get("autoConfirm") === "on" },
+    update: { printifyAutoConfirm: form.get("autoConfirm") === "on" },
+  });
+  revalidatePath("/admin/merch");
+  return { ok: "Saved." };
+}
+
+export async function retryPrintify(form: FormData) {
+  await requireAdmin();
+  await sendOrderToPrintify(String(form.get("id")), { force: true });
+  revalidatePath("/admin/orders");
+}
+
+export async function refreshPrintify(form: FormData) {
+  await requireAdmin();
+  const id = String(form.get("id"));
+  await refreshPrintifyOrder(id).catch(async (e) => {
+    await prisma.order.update({ where: { id }, data: { printifyError: e instanceof Error ? e.message.slice(0, 500) : "Refresh failed." } });
   });
   revalidatePath("/admin/orders");
 }
