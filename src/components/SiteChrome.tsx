@@ -14,7 +14,7 @@ export async function SiteHeader() {
         <nav className="nav" aria-label="Main">
           <Link href="/work">Wall Art</Link>
           <Link href="/shop">
-            Shirts<span className="nav-extra"> &amp; Merch</span>
+            Merch
           </Link>
           <Link href="/commissions">Commissions</Link>
           <Link href="/about">About</Link>

@@ -38,7 +38,7 @@ export default async function Home() {
           </div>
           <nav className="hero-links" aria-label="Shop by type">
             <Link className="btn" href="/work">Wall Art</Link>
-            <Link className="btn ghost" href="/shop">Shirts &amp; Merch</Link>
+            <Link className="btn ghost" href="/shop">Merch</Link>
           </nav>
         </div>
       </section>
@@ -59,7 +59,7 @@ export default async function Home() {
         <section className="merch-band">
           <div className="wrap">
             <div className="section-head">
-              <h2>Shirts &amp; merch</h2>
+              <h2>Merch</h2>
               <Link className="mono" href="/shop">
                 See all →
               </Link>

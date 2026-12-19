@@ -1,7 +1,7 @@
 import { getMerch } from "@/lib/merch";
 import { MerchCard } from "@/components/MerchCard";
 
-export const metadata = { title: "Shirts & Merch" };
+export const metadata = { title: "Merch" };
 
 export default async function ShopPage() {
   const products = await getMerch();
@@ -9,7 +9,7 @@ export default async function ShopPage() {
   return (
     <section className="wrap">
       <div className="section-head">
-        <h2>Shirts &amp; Merch</h2>
+        <h2>Merch</h2>
         <span className="mono" style={{ color: "var(--graphite)" }}>Free shipping</span>
       </div>
       {products.length === 0 ? (
