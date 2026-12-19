@@ -1,7 +1,8 @@
 import { Analytics } from "@vercel/analytics/react";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { TrackView } from "@/components/TrackView";
 
-// Analytics sits in the public site's layout only, so admin dashboard visits aren't counted.
+// Tracking sits in the public site's layout only, so admin dashboard visits aren't counted.
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
@@ -9,6 +10,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <main>{children}</main>
       <SiteFooter />
       <Analytics />
+      <TrackView />
     </>
   );
 }

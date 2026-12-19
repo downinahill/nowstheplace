@@ -21,6 +21,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             <Link href="/admin/art/new">+ Add piece</Link>
             <Link href="/admin/merch">Merch</Link>
             <Link href="/admin/orders">Orders</Link>
+            <Link href="/admin/traffic">Traffic</Link>
             <Link href="/admin/commissions">Commissions{newCommissions ? ` (${newCommissions})` : ""}</Link>
             <Link href="/admin/inquiries">Messages{unread ? ` (${unread})` : ""}</Link>
             <Link href="/admin/settings">Site settings</Link>

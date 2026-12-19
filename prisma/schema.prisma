@@ -161,3 +161,16 @@ model CommissionRequest {
   status    String   @default("new")
   createdAt DateTime @default(now())
 }
+
+// One row per page view on the public site, for the dashboard's Traffic page.
+// No IP addresses are kept: `visitor` is a hash that changes every day.
+model PageView {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  path      String
+  referrer  String   @default("") // the other site's domain, or "" for direct
+  country   String   @default("")
+  visitor   String
+
+  @@index([createdAt])
+}
