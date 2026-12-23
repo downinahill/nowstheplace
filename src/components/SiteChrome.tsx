@@ -36,7 +36,8 @@ export async function SiteFooter() {
         <span>
           © {new Date().getFullYear()} {s.artistName}. All rights reserved.
         </span>
-        <span style={{ display: "flex", gap: 18 }}>
+        <span style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
+          <Link href="/shipping">Shipping &amp; returns</Link>
           {s.instagram && (
             <a href={`https://instagram.com/${s.instagram.replace(/^@/, "")}`}>Instagram</a>
           )}

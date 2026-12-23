@@ -23,6 +23,16 @@ export function SettingsForm({ s }: { s: Settings }) {
         <input id="shipping" name="shipping" inputMode="decimal" defaultValue={(s.shippingCents / 100).toString()} />
         <span className="hint">Flat rate added at checkout. 0 for free shipping.</span>
       </div>
+      <div className="field">
+        <label htmlFor="shippingDetails">Shipping details for originals</label>
+        <textarea id="shippingDetails" name="shippingDetails" defaultValue={s.shippingDetails} rows={3} placeholder="How it's packed, how soon you ship, whether it's insured" />
+        <span className="hint">The site already says what shipping costs and that you ship within the US.</span>
+      </div>
+      <div className="field">
+        <label htmlFor="returnsPolicy">Returns policy</label>
+        <textarea id="returnsPolicy" name="returnsPolicy" defaultValue={s.returnsPolicy} rows={4} placeholder="Whether you take returns, for how long, and what happens if something arrives damaged" />
+        <span className="hint">Shown on every piece and on the Shipping &amp; returns page.</span>
+      </div>
       {result?.error && <p className="notice error">{result.error}</p>}
       {result?.ok && <p className="notice">Saved. The site is updated.</p>}
       <div><button className="btn" disabled={pending}>{pending ? "Saving…" : "Save settings"}</button></div>

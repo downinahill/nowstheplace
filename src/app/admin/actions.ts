@@ -81,6 +81,9 @@ export async function saveArtwork(form: FormData): Promise<SaveState> {
   const year = yearRaw ? Number(yearRaw) : null;
   if (year != null && (!Number.isInteger(year) || year < 1900 || year > 2100)) return { error: "Year looks wrong." };
 
+  const printId = String(form.get("printProductId") || "");
+  const print = printId ? await prisma.merchProduct.findUnique({ where: { id: printId }, select: { id: true } }) : null;
+
   const status: ArtStatus = form.get("status") === "SOLD" ? "SOLD" : "AVAILABLE";
   const data = {
     title,
@@ -92,6 +95,9 @@ export async function saveArtwork(form: FormData): Promise<SaveState> {
     status,
     published: form.get("published") === "on",
     featured: form.get("featured") === "on",
+    framing: String(form.get("framing") || "").trim() || null,
+    signed: form.get("signed") === "on",
+    printProductId: print?.id ?? null,
   };
 
   const image = form.get("image");
@@ -201,6 +207,8 @@ export async function saveSettings(form: FormData): Promise<{ ok?: boolean; erro
       contactEmail: get("contactEmail"),
       instagram: get("instagram").replace(/^@/, ""),
       shippingCents,
+      shippingDetails: get("shippingDetails"),
+      returnsPolicy: get("returnsPolicy"),
     },
   });
   revalidatePath("/", "layout");
@@ -368,5 +376,46 @@ export async function toggleCommissionsOpen() {
   await requireAdmin();
   const s = await prisma.settings.upsert({ where: { id: 1 }, create: { id: 1 }, update: {} });
   await prisma.settings.update({ where: { id: 1 }, data: { commissionsOpen: !s.commissionsOpen } });
+  revalidatePath("/", "layout");
+}
+
+export async function saveCommissionInfo(form: FormData): Promise<MerchActionState> {
+  await requireAdmin();
+  const data = {
+    commissionPricing: String(form.get("commissionPricing") || "").trim(),
+    commissionTurnaround: String(form.get("commissionTurnaround") || "").trim(),
+  };
+  await prisma.settings.upsert({ where: { id: 1 }, create: { id: 1, ...data }, update: data });
+  revalidatePath("/", "layout");
+  return { ok: "Saved." };
+}
+
+export async function addCommissionExample(form: FormData): Promise<MerchActionState> {
+  await requireAdmin();
+  const title = String(form.get("title") || "").trim();
+  const image = form.get("image");
+  if (!title) return { error: "Add a title." };
+  if (!(image instanceof File) || image.size === 0) return { error: "Add a photo." };
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return { error: "Image uploads need Vercel Blob. See the README, step 4." };
+  const blob = await put(`commission-examples/${slugify(title)}-${Date.now()}.jpg`, image, { access: "public", contentType: "image/jpeg" });
+  await prisma.commissionExample.create({
+    data: {
+      title,
+      note: String(form.get("note") || "").trim(),
+      imageUrl: blob.url,
+      imageWidth: Number(form.get("imageWidth")) || 1600,
+      imageHeight: Number(form.get("imageHeight")) || 1600,
+    },
+  });
+  revalidatePath("/", "layout");
+  return { ok: "Added." };
+}
+
+export async function deleteCommissionExample(form: FormData) {
+  await requireAdmin();
+  const e = await prisma.commissionExample.findUnique({ where: { id: String(form.get("id")) } });
+  if (!e) return;
+  await prisma.commissionExample.delete({ where: { id: e.id } });
+  await del(e.imageUrl).catch(() => {});
   revalidatePath("/", "layout");
 }

@@ -5,7 +5,7 @@ import type { Artwork } from "@prisma/client";
 import { saveArtwork } from "@/app/admin/actions";
 
 /** Shrinks a phone photo in the browser (max 2000px JPEG) so uploads are fast and small. */
-async function shrink(file: File): Promise<{ blob: Blob; width: number; height: number }> {
+export async function shrink(file: File): Promise<{ blob: Blob; width: number; height: number }> {
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
   const width = Math.round(bmp.width * scale);
@@ -18,7 +18,9 @@ async function shrink(file: File): Promise<{ blob: Blob; width: number; height: 
   return { blob, width, height };
 }
 
-export function ArtworkForm({ art }: { art?: Artwork }) {
+export type PrintOption = { id: string; name: string; published: boolean };
+
+export function ArtworkForm({ art, prints }: { art?: Artwork; prints: PrintOption[] }) {
   const [preview, setPreview] = useState<string | null>(art?.imageUrl ?? null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -91,7 +93,23 @@ export function ArtworkForm({ art }: { art?: Artwork }) {
           </select>
         </div>
       </div>
+      <div className="row2">
+        <div className="field">
+          <label htmlFor="framing">Framing</label>
+          <input id="framing" name="framing" defaultValue={art?.framing ?? ""} placeholder="Unframed" />
+          <span className="hint">Leave empty to say nothing about it.</span>
+        </div>
+        <div className="field">
+          <label htmlFor="printProductId">Print of this piece</label>
+          <select id="printProductId" name="printProductId" defaultValue={art?.printProductId ?? ""}>
+            <option value="">No print</option>
+            {prints.map((p) => <option key={p.id} value={p.id}>{p.name}{p.published ? "" : " (hidden)"}</option>)}
+          </select>
+          <span className="hint">Adds a “Get a print” button. Hidden products don’t show until you turn them on under Merch.</span>
+        </div>
+      </div>
       <div className="field"><label htmlFor="description">Description</label><textarea id="description" name="description" defaultValue={art?.description} placeholder="The story behind it, framing, materials…" /></div>
+      <label className="check"><input type="checkbox" name="signed" defaultChecked={art?.signed ?? false} /> Signed by me</label>
       <label className="check"><input type="checkbox" name="published" defaultChecked={art?.published ?? true} /> Show on the site</label>
       <label className="check"><input type="checkbox" name="featured" defaultChecked={art?.featured ?? false} /> Feature on the home page</label>
       {error && <p className="notice error">{error}</p>}

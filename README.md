@@ -142,17 +142,18 @@ The **Commissions** page (in the site menu) has a request form: what they want m
 
 - Requests show up under **Commissions** in the dashboard, with a count of new ones. Click the email to reply, and set the status (New, Talking, Accepted, Declined, Done) to keep track.
 - Reference photos are stored in Vercel Blob (same as your artwork photos). Deleting a request deletes its photos.
+- Under **What buyers see**, add your starting prices and usual turnaround. Under **Past commissions**, upload finished ones as examples. Anything left empty stays off the site.
 - Booked up? Click **Close commissions**. The page then says you're not taking new ones and hides the form.
 
 ---
 
 ## Using the dashboard
 
-- **Artworks**: click a title to edit its price, size, year, description or photo. Click a status, “Shown” or ★ to flip it in one tap.
+- **Artworks**: click a title to edit its price, size, year, framing, description or photo, or to pick the **Print of this piece**, which adds a “Get a print” button. Click a status, “Shown” or ★ to flip it in one tap.
 - **+ Add piece**: upload a photo straight from your phone. It's shrunk automatically.
 - **Orders**: every paid order, with the buyer's email and shipping address. Click **To ship** to mark it shipped.
 - **Messages**: questions from buyers. Click the email address to reply.
-- **Site settings**: site name, your name, tagline, bio, Instagram, public email and the flat shipping price.
+- **Site settings**: site name, your name, tagline, bio, Instagram, public email, the flat shipping price, shipping details and returns policy.
 
 **Refunds** are done in the Stripe dashboard. If you refund a piece, set it back to Available in your dashboard.
 

@@ -10,7 +10,7 @@ type Product = { slug: string; name: string; description: string; imageUrl: stri
 
 const uniq = (xs: (string | null)[]) => Array.from(new Set(xs.filter((x): x is string => Boolean(x))));
 
-export function MerchPicker({ product, variants }: { product: Product; variants: Variant[] }) {
+export function MerchPicker({ product, variants, children }: { product: Product; variants: Variant[]; children?: React.ReactNode }) {
   const { add, ready } = useCart();
   const colors = useMemo(() => uniq(variants.map((v) => v.color)), [variants]);
   const sizes = useMemo(() => uniq(variants.map((v) => v.size)), [variants]);
@@ -110,6 +110,7 @@ export function MerchPicker({ product, variants }: { product: Product; variants:
         </p>
 
         {product.description && <p className="desc" style={{ marginTop: 28 }}>{product.description}</p>}
+        {children}
       </aside>
     </article>
   );

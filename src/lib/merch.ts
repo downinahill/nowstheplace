@@ -16,5 +16,13 @@ export const getMerch = () => forSale({ wallArt: false });
 /** Products marked as wall prints in the dashboard. */
 export const getPrints = () => forSale({ wallArt: true });
 
+/** Every product still in Printful or Printify, for the "Print of this piece" menu in the dashboard. */
+export const getPrintOptions = () =>
+  prisma.merchProduct.findMany({
+    where: { active: true },
+    select: { id: true, name: true, published: true },
+    orderBy: [{ wallArt: "desc" }, { name: "asc" }],
+  });
+
 /** The homepage row. onHomepage is null until someone chooses, and null counts as yes. */
 export const getHomepageMerch = () => forSale({ wallArt: false, OR: [{ onHomepage: null }, { onHomepage: true }] }, 4);

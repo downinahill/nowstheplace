@@ -35,6 +35,11 @@ model Artwork {
   published     Boolean     @default(true)
   featured      Boolean     @default(false)
   reservedUntil DateTime?
+  framing       String? // e.g. "Unframed". Only shown when filled in.
+  signed        Boolean     @default(false)
+  // The print of this original, if there is one. Linked from the piece's page.
+  printProductId String?
+  printProduct   MerchProduct? @relation(fields: [printProductId], references: [id], onDelete: SetNull)
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
   orderItems    OrderItem[]
@@ -100,6 +105,7 @@ model MerchProduct {
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
   variants    MerchVariant[]
+  originals   Artwork[]
 }
 
 model MerchVariant {
@@ -143,6 +149,22 @@ model Settings {
   printifyAutoConfirm Boolean @default(false)
   // false: the Commissions page says you're booked up and hides the form.
   commissionsOpen     Boolean @default(true)
+  // Buyer info. Each one only shows on the site once it's filled in.
+  shippingDetails      String @default("")
+  returnsPolicy        String @default("")
+  commissionPricing    String @default("")
+  commissionTurnaround String @default("")
+}
+
+// Finished commissions shown as examples on the /commissions page.
+model CommissionExample {
+  id          String   @id @default(cuid())
+  title       String
+  note        String   @default("")
+  imageUrl    String
+  imageWidth  Int
+  imageHeight Int
+  createdAt   DateTime @default(now())
 }
 
 // Commission requests sent from the /commissions page.

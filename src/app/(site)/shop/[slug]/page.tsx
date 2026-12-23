@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
+import { getSettings } from "@/lib/settings";
+import { BuyerInfo } from "@/components/BuyerInfo";
 import { MerchPicker } from "./MerchPicker";
 
 async function getProduct(slug: string) {
@@ -20,6 +22,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function MerchPage({ params }: { params: { slug: string } }) {
   const p = await getProduct(params.slug);
   if (!p || p.variants.length === 0) notFound();
+  const settings = await getSettings();
 
   return (
     <div className="wrap">
@@ -29,7 +32,9 @@ export default async function MerchPage({ params }: { params: { slug: string } }
       <MerchPicker
         product={{ slug: p.slug, name: p.name, description: p.description, imageUrl: p.imageUrl }}
         variants={p.variants.map((v) => ({ id: v.id, label: v.label, color: v.color, size: v.size, priceCents: v.priceCents, imageUrl: v.imageUrl }))}
-      />
+      >
+        <BuyerInfo s={settings} kind="merch" />
+      </MerchPicker>
     </div>
   );
 }

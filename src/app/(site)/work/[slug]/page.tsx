@@ -6,9 +6,14 @@ import { prisma } from "@/lib/db";
 import { catalogNo, formatPrice } from "@/lib/format";
 import { saleState } from "@/lib/availability";
 import { AddToCart } from "@/components/AddToCart";
+import { BuyerInfo } from "@/components/BuyerInfo";
+import { getSettings } from "@/lib/settings";
 
 async function getArt(slug: string) {
-  return prisma.artwork.findFirst({ where: { slug, published: true } });
+  return prisma.artwork.findFirst({
+    where: { slug, published: true },
+    include: { printProduct: { include: { variants: { where: { available: true }, select: { priceCents: true } } } } },
+  });
 }
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
@@ -25,6 +30,13 @@ export default async function ArtPage({ params }: { params: { slug: string } }) 
   const art = await getArt(params.slug);
   if (!art) notFound();
   const state = saleState(art);
+  const settings = await getSettings();
+  // Only offer the print while it's actually for sale in the shop.
+  const p = art.printProduct;
+  const print = p && p.published && p.active && p.variants.length > 0 ? p : null;
+  const printPrices = print ? print.variants.map((v) => v.priceCents) : [];
+  const printFrom = Math.min(...printPrices);
+  const printVaries = Math.max(...printPrices) > printFrom;
 
   return (
     <div className="wrap">
@@ -50,6 +62,8 @@ export default async function ArtPage({ params }: { params: { slug: string } }) 
             {art.size && <div><dt>Size</dt><dd>{art.size}</dd></div>}
             {art.year && <div><dt>Year</dt><dd>{art.year}</dd></div>}
             <div><dt>Edition</dt><dd>Original, one of one</dd></div>
+            {art.signed && <div><dt>Signed</dt><dd>Yes, by the artist</dd></div>}
+            {art.framing && <div><dt>Framing</dt><dd>{art.framing}</dd></div>}
           </dl>
 
           {state === "sold" && (
@@ -70,6 +84,11 @@ export default async function ArtPage({ params }: { params: { slug: string } }) 
               <Link className="btn block" href={`/contact?art=${art.slug}`}>Ask about this piece</Link>
             </>
           )}
+          {print && (
+            <Link className="btn block ghost" style={{ marginTop: 12 }} href={`/shop/${print.slug}`}>
+              Get a print {printVaries ? "from " : ""}{formatPrice(printFrom)}
+            </Link>
+          )}
           {state !== "inquire" && (
             <p style={{ marginTop: 14 }}>
               <Link className="linkish" href={`/contact?art=${art.slug}`}>Questions? Ask about this piece</Link>
@@ -77,6 +96,7 @@ export default async function ArtPage({ params }: { params: { slug: string } }) 
           )}
 
           {art.description && <p className="desc" style={{ marginTop: 28 }}>{art.description}</p>}
+          {state !== "sold" && <BuyerInfo s={settings} kind="original" />}
         </aside>
       </article>
     </div>

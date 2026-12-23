@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { getSettings } from "@/lib/settings";
-import { deleteCommission, setCommissionStatus, toggleCommissionsOpen } from "../../actions";
+import { CommissionInfoForm, ExampleForm } from "./CommissionTools";
+import { deleteCommission, deleteCommissionExample, setCommissionStatus, toggleCommissionsOpen } from "../../actions";
 
 const STATUSES: [string, string][] = [
   ["new", "New"],
@@ -12,9 +13,10 @@ const STATUSES: [string, string][] = [
 ];
 
 export default async function Commissions() {
-  const [reqs, settings] = await Promise.all([
+  const [reqs, settings, examples] = await Promise.all([
     prisma.commissionRequest.findMany({ orderBy: { createdAt: "desc" } }),
     getSettings(),
+    prisma.commissionExample.findMany({ orderBy: { createdAt: "desc" } }),
   ]);
 
   return (
@@ -70,6 +72,25 @@ export default async function Commissions() {
           </article>
         ))}
       </div>
+
+      <h2 style={{ fontSize: 24, margin: "48px 0 16px" }}>What buyers see</h2>
+      <CommissionInfoForm pricing={settings.commissionPricing} turnaround={settings.commissionTurnaround} />
+
+      <h2 style={{ fontSize: 24, margin: "48px 0 16px" }}>Past commissions</h2>
+      <p>Finished work shown on the Commissions page, newest 12. Check that the buyer is OK with it being shown.</p>
+      {examples.length > 0 && (
+        <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 24 }}>
+          {examples.map((e) => (
+            <div key={e.id} style={{ width: 140 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={e.imageUrl} alt="" style={{ width: 140, height: 140, objectFit: "cover" }} />
+              <div style={{ fontSize: 15 }}>{e.title}</div>
+              <form action={deleteCommissionExample}><input type="hidden" name="id" value={e.id} /><button className="linkish">Remove</button></form>
+            </div>
+          ))}
+        </div>
+      )}
+      <ExampleForm />
     </>
   );
 }
