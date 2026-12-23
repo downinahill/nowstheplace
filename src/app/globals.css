@@ -108,7 +108,7 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
 .notice.error { border-color: var(--dot); color: var(--dot); }
 
 /* Prose pages */
-.page { padding: clamp(32px, 5vw, 64px) 0 80px; }
+.page { padding-top: clamp(32px, 5vw, 64px); padding-bottom: 80px; }
 .page h1 { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; font-size: clamp(44px, 8vw, 96px); line-height: 0.9; margin-bottom: 28px; }
 .prose { max-width: 62ch; font-size: 19px; white-space: pre-line; }
 
@@ -168,7 +168,8 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
 .info dt { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--graphite); }
 .info dd { margin: 4px 0 0; font-size: 16px; white-space: pre-line; }
 .sub { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 28px; line-height: 1; margin-bottom: 20px; }
-.examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 45%), 260px)); gap: 20px; align-items: start; }
+.examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; align-items: start; }
+@media (max-width: 700px) { .examples { grid-template-columns: 1fr 1fr; } }
 .examples figure { margin: 0; }
 .examples img { background: var(--paper); padding: 8px; width: 100%; }
 .examples figcaption { margin-top: 8px; font-size: 16px; line-height: 1.3; }
